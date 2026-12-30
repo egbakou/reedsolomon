@@ -17,6 +17,16 @@ public class PooledBufferTests
 
     private const int DataShards = 4;
     private const int ParityShards = 2;
+    private const int ChunkSize = 1024;
+    private const int ChunkCount = 4;
+    private const int SourceLength = ChunkSize * DataShards * ChunkCount;
+
+    private static readonly ReedSolomonStreamOptions StreamOptions = new()
+    {
+        ChunkSize = ChunkSize,
+        MaxConcurrentReads = 2,
+        MaxConcurrentWrites = 2
+    };
 
     private readonly ReedSolomonCodec _codec = new(DataShards, ParityShards);
 
@@ -52,6 +62,100 @@ public class PooledBufferTests
             return Task.CompletedTask;
         });
     }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task StreamMethods_ReturnEveryBuffer(bool readFails)
+    {
+        var source = RandomBytes(SourceLength, seed: 802);
+        var encoded = NewShardStreams(_codec.TotalShards);
+        await _codec.EncodeAsync(new MemoryStream(source), encoded, StreamOptions);
+
+        var shardBytes = ToShardBytes(encoded);
+
+        await AssertStreamMethodAsync(() => _codec.EncodeAsync(
+            OpenReader(source, readFails),
+            NewShardStreams(_codec.TotalShards),
+            StreamOptions));
+
+        await AssertStreamMethodAsync(() => _codec.EncodeParityAsync(
+            OpenReaders(shardBytes[..DataShards], readFails)!,
+            NewShardStreams(ParityShards),
+            StreamOptions));
+
+        await AssertStreamMethodAsync(() => _codec.VerifyAsync(
+            OpenReaders(shardBytes, readFails)!,
+            StreamOptions));
+
+        await AssertStreamMethodAsync(() => _codec.DecodeAsync(
+            OpenReaders(shardBytes, readFails, lostIndices: [0, 1]),
+            new MemoryStream(),
+            SourceLength,
+            StreamOptions));
+
+        await AssertStreamMethodAsync(() => _codec.ReconstructAsync(
+            OpenReaders(shardBytes, readFails, lostIndices: [0]),
+            [new MemoryStream(), null, null, null, null, null],
+            StreamOptions));
+
+        return;
+
+        Task AssertStreamMethodAsync(Func<Task> callAsync)
+            => readFails
+                ? AssertReturnsEveryBufferAsync(() => Should.ThrowAsync<IOException>(callAsync()))
+                : AssertReturnsEveryBufferAsync(callAsync);
+    }
+
+    [Fact]
+    public async Task EncodeAsync_ReturnsEveryBuffer_WhenAWriteFails()
+    {
+        var source = RandomBytes(SourceLength, seed: 803);
+
+        await AssertReturnsEveryBufferAsync(() =>
+        {
+            Stream[] writers = [.. NewShardStreams(_codec.TotalShards)];
+            writers[1] = new FailingWriteStream();
+
+            var encoding = _codec.EncodeAsync(new MemoryStream(source), writers, StreamOptions);
+
+            return Should.ThrowAsync<IOException>(encoding);
+        });
+    }
+
+    [Fact]
+    public async Task EncodeAsync_ReturnsEveryBuffer_WhenCanceled()
+    {
+        var sourceBytes = RandomBytes(SourceLength, seed: 804);
+
+        await AssertReturnsEveryBufferAsync(async () =>
+        {
+            using var cancellationSource = new CancellationTokenSource();
+            var source = new TokenIgnoringStream(sourceBytes, onRead: cancellationSource.Cancel);
+            var encoding = _codec.EncodeAsync(
+                source,
+                NewShardStreams(_codec.TotalShards),
+                StreamOptions,
+                cancellationSource.Token);
+
+            await Should.ThrowAsync<OperationCanceledException>(encoding);
+        });
+    }
+
+    private static Stream?[] OpenReaders(byte[][] shardBytes, bool readFails, params int[] lostIndices)
+    {
+        const int FailingIndex = 2;
+        var readers = OpenShardReaders(shardBytes, lostIndices);
+        readers[FailingIndex] = OpenReader(shardBytes[FailingIndex], readFails);
+
+        return readers;
+    }
+
+    // Fails at the second chunk, while the first is processed.
+    private static MemoryStream OpenReader(byte[] content, bool readFails)
+        => readFails
+            ? new FailingReadStream(content, readsBeforeFailing: 1)
+            : new MemoryStream(content, writable: false);
 
     private static async Task AssertReturnsEveryBufferAsync(Func<Task> callAsync)
     {

@@ -94,6 +94,76 @@ public class AllocationTests
         allocated.ShouldBe(0L, "Verify must not allocate on the serial steady-state path.");
     }
 
+    [Theory]
+    [InlineData(1)]
+    [InlineData(4)]
+    public async Task DecodeAsync_WithMissingShards_DoesNotAllocatePerChunk(int maxConcurrentReads)
+    {
+        // Counts for the whole process, because an await can continue on another thread.
+        const int ChunkSize = 64 * 1024;
+        const int ChunkCount = 32;
+        const int DataShards = 10;
+        const int ParityShards = 4;
+        const int SourceLength = ChunkSize * DataShards * ChunkCount;
+
+        var codec = new ReedSolomonCodec(DataShards, ParityShards);
+        var originalBytes = RandomBytes(SourceLength, seed: 1000);
+
+        var shardStreams = NewShardStreams(codec.TotalShards);
+        await codec.EncodeAsync(new MemoryStream(originalBytes), shardStreams);
+
+        var encodedBytes = ToShardBytes(shardStreams);
+        var destinationBuffer = new byte[SourceLength];
+        var options = new ReedSolomonStreamOptions { MaxConcurrentReads = maxConcurrentReads };
+
+        // The first calls compile the code, and fill the array pool and the plan cache.
+        await DecodeOnceAsync(encodedBytes, originalBytes.LongLength, codec, destinationBuffer, options);
+        await DecodeOnceAsync(encodedBytes, originalBytes.LongLength, codec, destinationBuffer, options);
+
+        CollectGarbage();
+
+        var before = GC.GetTotalAllocatedBytes(precise: true);
+        await DecodeOnceAsync(encodedBytes, originalBytes.LongLength, codec, destinationBuffer, options);
+        var allocated = GC.GetTotalAllocatedBytes(precise: true) - before;
+
+        // One buffer per chunk and missing shard would take 32 x 2 x 64 KB = 4 MB.
+        const long MaxAllocatedBytes = 2 * 1024 * 1024;
+        allocated.ShouldBeLessThan(MaxAllocatedBytes,
+            $"DecodeAsync allocated {allocated:N0} bytes over {ChunkCount} chunks; expected < {MaxAllocatedBytes:N0}.");
+    }
+
+    [Fact]
+    public async Task VerifyAsync_DoesNotAllocatePerChunk()
+    {
+        const int ChunkSize = 64 * 1024;
+        const int ChunkCount = 32;
+        const int DataShards = 10;
+        const int ParityShards = 4;
+        const int SourceLength = ChunkSize * DataShards * ChunkCount;
+
+        var codec = new ReedSolomonCodec(DataShards, ParityShards);
+        var originalBytes = RandomBytes(SourceLength, seed: 1100);
+
+        var shardStreams = NewShardStreams(codec.TotalShards);
+        await codec.EncodeAsync(new MemoryStream(originalBytes), shardStreams);
+
+        var encodedBytes = ToShardBytes(shardStreams);
+
+        // The first calls compile the code and fill the array pool.
+        (await VerifyOnceAsync(encodedBytes, codec)).ShouldBeTrue();
+        (await VerifyOnceAsync(encodedBytes, codec)).ShouldBeTrue();
+
+        CollectGarbage();
+
+        var before = GC.GetTotalAllocatedBytes(precise: true);
+        (await VerifyOnceAsync(encodedBytes, codec)).ShouldBeTrue();
+        var allocated = GC.GetTotalAllocatedBytes(precise: true) - before;
+
+        const long MaxAllocatedBytes = 2 * 1024 * 1024;
+        allocated.ShouldBeLessThan(MaxAllocatedBytes,
+            $"VerifyAsync allocated {allocated:N0} bytes over {ChunkCount} chunks; expected < {MaxAllocatedBytes:N0}.");
+    }
+
     [Fact]
     public void Reconstruct_AllocatesOnlyTheDocumentedRecoveryBuffers()
     {
@@ -156,4 +226,31 @@ public class AllocationTests
 
         allocated.ShouldBeLessThan(MaxAllocatedBytes);
     }
+
+    private static void CollectGarbage()
+    {
+        GC.Collect();
+        GC.WaitForPendingFinalizers();
+        GC.Collect();
+    }
+
+    private static async Task DecodeOnceAsync(
+        byte[][] encodedBytes,
+        long originalLength,
+        ReedSolomonCodec codec,
+        byte[] destinationBuffer,
+        ReedSolomonStreamOptions? options = null)
+    {
+        const int FirstMissingIndex = 0;
+        const int SecondMissingIndex = 1;
+
+        var readers = OpenShardReaders(encodedBytes, FirstMissingIndex, SecondMissingIndex);
+
+        var destination = new MemoryStream(destinationBuffer, writable: true);
+        destination.SetLength(0);
+        await codec.DecodeAsync(readers, destination, originalLength, options);
+    }
+
+    private static Task<bool> VerifyOnceAsync(byte[][] encodedBytes, ReedSolomonCodec codec)
+        => codec.VerifyAsync(OpenShardReaders(encodedBytes)!);
 }

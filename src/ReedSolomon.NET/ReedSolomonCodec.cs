@@ -36,7 +36,7 @@ namespace ReedSolomon.NET;
 /// byte[] restored = codec.Join(shards, data.Length);
 /// </code>
 /// </example>
-public sealed class ReedSolomonCodec
+public sealed partial class ReedSolomonCodec
 {
     /// <summary>
     /// GF(2^8) has 256 elements, and every shard needs its own.
@@ -202,6 +202,11 @@ public sealed class ReedSolomonCodec
     /// shards are padded with zeros, so keep the original length for
     /// <see cref="Join(byte[][], int)"/>.
     /// </summary>
+    /// <remarks>
+    /// Each data shard holds one contiguous part of the data. That is not how
+    /// <see cref="EncodeAsync"/> distributes it, so restore these shards with Join and
+    /// not with <see cref="DecodeAsync"/>.
+    /// </remarks>
     /// <param name="data">Data to split. Must not be empty.</param>
     /// <returns><see cref="TotalShards"/> new arrays. The parity shards are zero.</returns>
     /// <exception cref="ArgumentException">The data is empty.</exception>
@@ -211,6 +216,10 @@ public sealed class ReedSolomonCodec
     /// <summary>
     /// Joins the data shards back into the original data.
     /// </summary>
+    /// <remarks>
+    /// For shards from <see cref="Split"/>. Shards that were encoded from a single
+    /// stream are laid out differently and need <see cref="DecodeAsync"/>.
+    /// </remarks>
     /// <param name="shards">The data shards. Parity shards may follow and are ignored.</param>
     /// <param name="length">Length of the original data.</param>
     /// <returns>A new array with the original data.</returns>
@@ -232,6 +241,10 @@ public sealed class ReedSolomonCodec
     /// <summary>
     /// Joins the data shards back into the original data, in a buffer you provide.
     /// </summary>
+    /// <remarks>
+    /// For shards from <see cref="Split"/>. Shards that were encoded from a single
+    /// stream are laid out differently and need <see cref="DecodeAsync"/>.
+    /// </remarks>
     /// <param name="shards">The data shards. Parity shards may follow and are ignored.</param>
     /// <param name="destination">Receives the data. Its length must be that of the original data.</param>
     /// <exception cref="ArgumentException">

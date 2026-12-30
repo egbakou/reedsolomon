@@ -35,4 +35,31 @@ public class ConcurrencyTests
             }
         });
     }
+
+    [Fact]
+    public async Task StreamOperations_AtTheSameTime()
+    {
+        var codec = new ReedSolomonCodec(DataShards, ParityShards);
+        var roundTrips = Enumerable.Range(0, ParallelOperations)
+            .Select(seed => RoundTripAsync(codec, seed));
+
+        await Task.WhenAll(roundTrips);
+    }
+
+    private static async Task RoundTripAsync(ReedSolomonCodec codec, int seed)
+    {
+        var source = RandomBytes(64 * 1024, seed);
+        var options = new ReedSolomonStreamOptions { ChunkSize = 4096 };
+        var shardStreams = NewShardStreams(codec.TotalShards);
+
+        await codec.EncodeAsync(new MemoryStream(source), shardStreams, options);
+
+        var readers = OpenShardReaders(ToShardBytes(shardStreams), lostIndices: 2);
+        var destination = new MemoryStream();
+        await codec.DecodeAsync(readers, destination, source.Length, options);
+
+        destination
+            .ToArray()
+            .ShouldBe(source);
+    }
 }

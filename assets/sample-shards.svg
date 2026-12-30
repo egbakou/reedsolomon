@@ -1,0 +1,193 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 262" width="860" height="262" role="img">
+<title>A 100 MB file is cut into 30 chunks, which are written row by row to ten data shards. Four parity shards are added. Each shard has a header, and a checksum after each chunk.</title>
+<style>
+  text { font: 15px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2328; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .strong { font-weight: 600; }
+  .soft { fill: #59636e; }
+  .small { font-size: 13px; }
+  .middle { text-anchor: middle; }
+  .end { text-anchor: end; }
+  .paper { fill: #ffffff; }
+  .box { fill: #ffffff; stroke: #8c959f; }
+  .data { fill: #cfe3f8; stroke: #3b73b9; }
+  .parity { fill: #fde0c2; stroke: #c8751c; }
+  .check { fill: #1f2328; }
+  @media (prefers-color-scheme: dark) {
+    text { fill: #e6edf3; }
+    .soft { fill: #9198a1; }
+    .paper { fill: #0d1117; }
+    .box { fill: #0d1117; stroke: #6e7681; }
+    .data { fill: #17385c; stroke: #5b9be0; }
+    .parity { fill: #52330f; stroke: #dc9142; }
+    .check { fill: #e6edf3; }
+  }
+</style>
+<rect class="paper" width="860" height="262"/>
+<text class="strong" x="146" y="20">10 data shards</text>
+<text class="strong" x="658" y="20">4 parity shards</text>
+<text class="mono small soft" x="16" y="44">shards/shard.</text>
+<text class="strong" x="16" y="69">header</text>
+<text class="soft small end" x="132" y="69">4 KB</text>
+<text class="strong" x="16" y="107">stripe 1</text>
+<text class="soft small end" x="132" y="128">SHA-256</text>
+<text class="strong" x="16" y="157">stripe 2</text>
+<text class="soft small end" x="132" y="178">SHA-256</text>
+<text class="strong" x="16" y="207">stripe 3</text>
+<text class="soft small end" x="132" y="228">SHA-256</text>
+<text class="middle mono small soft" x="167" y="44">00</text>
+<rect class="box" x="146" y="54" width="42" height="22" rx="2"/>
+<rect class="data" x="146" y="86" width="42" height="32" rx="2"/>
+<rect class="check" x="146" y="122" width="42" height="5" rx="1"/>
+<text class="middle strong" x="167" y="107">1</text>
+<rect class="data" x="146" y="136" width="42" height="32" rx="2"/>
+<rect class="check" x="146" y="172" width="42" height="5" rx="1"/>
+<text class="middle strong" x="167" y="157">11</text>
+<rect class="data" x="146" y="186" width="42" height="32" rx="2"/>
+<rect class="check" x="146" y="222" width="42" height="5" rx="1"/>
+<text class="middle strong" x="167" y="207">21</text>
+<text class="middle mono small soft" x="216" y="44">01</text>
+<rect class="box" x="195" y="54" width="42" height="22" rx="2"/>
+<rect class="data" x="195" y="86" width="42" height="32" rx="2"/>
+<rect class="check" x="195" y="122" width="42" height="5" rx="1"/>
+<text class="middle strong" x="216" y="107">2</text>
+<rect class="data" x="195" y="136" width="42" height="32" rx="2"/>
+<rect class="check" x="195" y="172" width="42" height="5" rx="1"/>
+<text class="middle strong" x="216" y="157">12</text>
+<rect class="data" x="195" y="186" width="42" height="32" rx="2"/>
+<rect class="check" x="195" y="222" width="42" height="5" rx="1"/>
+<text class="middle strong" x="216" y="207">22</text>
+<text class="middle mono small soft" x="265" y="44">02</text>
+<rect class="box" x="244" y="54" width="42" height="22" rx="2"/>
+<rect class="data" x="244" y="86" width="42" height="32" rx="2"/>
+<rect class="check" x="244" y="122" width="42" height="5" rx="1"/>
+<text class="middle strong" x="265" y="107">3</text>
+<rect class="data" x="244" y="136" width="42" height="32" rx="2"/>
+<rect class="check" x="244" y="172" width="42" height="5" rx="1"/>
+<text class="middle strong" x="265" y="157">13</text>
+<rect class="data" x="244" y="186" width="42" height="32" rx="2"/>
+<rect class="check" x="244" y="222" width="42" height="5" rx="1"/>
+<text class="middle strong" x="265" y="207">23</text>
+<text class="middle mono small soft" x="314" y="44">03</text>
+<rect class="box" x="293" y="54" width="42" height="22" rx="2"/>
+<rect class="data" x="293" y="86" width="42" height="32" rx="2"/>
+<rect class="check" x="293" y="122" width="42" height="5" rx="1"/>
+<text class="middle strong" x="314" y="107">4</text>
+<rect class="data" x="293" y="136" width="42" height="32" rx="2"/>
+<rect class="check" x="293" y="172" width="42" height="5" rx="1"/>
+<text class="middle strong" x="314" y="157">14</text>
+<rect class="data" x="293" y="186" width="42" height="32" rx="2"/>
+<rect class="check" x="293" y="222" width="42" height="5" rx="1"/>
+<text class="middle strong" x="314" y="207">24</text>
+<text class="middle mono small soft" x="363" y="44">04</text>
+<rect class="box" x="342" y="54" width="42" height="22" rx="2"/>
+<rect class="data" x="342" y="86" width="42" height="32" rx="2"/>
+<rect class="check" x="342" y="122" width="42" height="5" rx="1"/>
+<text class="middle strong" x="363" y="107">5</text>
+<rect class="data" x="342" y="136" width="42" height="32" rx="2"/>
+<rect class="check" x="342" y="172" width="42" height="5" rx="1"/>
+<text class="middle strong" x="363" y="157">15</text>
+<rect class="data" x="342" y="186" width="42" height="32" rx="2"/>
+<rect class="check" x="342" y="222" width="42" height="5" rx="1"/>
+<text class="middle strong" x="363" y="207">25</text>
+<text class="middle mono small soft" x="412" y="44">05</text>
+<rect class="box" x="391" y="54" width="42" height="22" rx="2"/>
+<rect class="data" x="391" y="86" width="42" height="32" rx="2"/>
+<rect class="check" x="391" y="122" width="42" height="5" rx="1"/>
+<text class="middle strong" x="412" y="107">6</text>
+<rect class="data" x="391" y="136" width="42" height="32" rx="2"/>
+<rect class="check" x="391" y="172" width="42" height="5" rx="1"/>
+<text class="middle strong" x="412" y="157">16</text>
+<rect class="data" x="391" y="186" width="42" height="32" rx="2"/>
+<rect class="check" x="391" y="222" width="42" height="5" rx="1"/>
+<text class="middle strong" x="412" y="207">26</text>
+<text class="middle mono small soft" x="461" y="44">06</text>
+<rect class="box" x="440" y="54" width="42" height="22" rx="2"/>
+<rect class="data" x="440" y="86" width="42" height="32" rx="2"/>
+<rect class="check" x="440" y="122" width="42" height="5" rx="1"/>
+<text class="middle strong" x="461" y="107">7</text>
+<rect class="data" x="440" y="136" width="42" height="32" rx="2"/>
+<rect class="check" x="440" y="172" width="42" height="5" rx="1"/>
+<text class="middle strong" x="461" y="157">17</text>
+<rect class="data" x="440" y="186" width="42" height="32" rx="2"/>
+<rect class="check" x="440" y="222" width="42" height="5" rx="1"/>
+<text class="middle strong" x="461" y="207">27</text>
+<text class="middle mono small soft" x="510" y="44">07</text>
+<rect class="box" x="489" y="54" width="42" height="22" rx="2"/>
+<rect class="data" x="489" y="86" width="42" height="32" rx="2"/>
+<rect class="check" x="489" y="122" width="42" height="5" rx="1"/>
+<text class="middle strong" x="510" y="107">8</text>
+<rect class="data" x="489" y="136" width="42" height="32" rx="2"/>
+<rect class="check" x="489" y="172" width="42" height="5" rx="1"/>
+<text class="middle strong" x="510" y="157">18</text>
+<rect class="data" x="489" y="186" width="42" height="32" rx="2"/>
+<rect class="check" x="489" y="222" width="42" height="5" rx="1"/>
+<text class="middle strong" x="510" y="207">28</text>
+<text class="middle mono small soft" x="559" y="44">08</text>
+<rect class="box" x="538" y="54" width="42" height="22" rx="2"/>
+<rect class="data" x="538" y="86" width="42" height="32" rx="2"/>
+<rect class="check" x="538" y="122" width="42" height="5" rx="1"/>
+<text class="middle strong" x="559" y="107">9</text>
+<rect class="data" x="538" y="136" width="42" height="32" rx="2"/>
+<rect class="check" x="538" y="172" width="42" height="5" rx="1"/>
+<text class="middle strong" x="559" y="157">19</text>
+<rect class="data" x="538" y="186" width="42" height="32" rx="2"/>
+<rect class="check" x="538" y="222" width="42" height="5" rx="1"/>
+<text class="middle strong" x="559" y="207">29</text>
+<text class="middle mono small soft" x="608" y="44">09</text>
+<rect class="box" x="587" y="54" width="42" height="22" rx="2"/>
+<rect class="data" x="587" y="86" width="42" height="32" rx="2"/>
+<rect class="check" x="587" y="122" width="42" height="5" rx="1"/>
+<text class="middle strong" x="608" y="107">10</text>
+<rect class="data" x="587" y="136" width="42" height="32" rx="2"/>
+<rect class="check" x="587" y="172" width="42" height="5" rx="1"/>
+<text class="middle strong" x="608" y="157">20</text>
+<rect class="data" x="587" y="186" width="42" height="32" rx="2"/>
+<rect class="check" x="587" y="222" width="42" height="5" rx="1"/>
+<text class="middle strong" x="608" y="207">30</text>
+<text class="middle mono small soft" x="679" y="44">10</text>
+<rect class="box" x="658" y="54" width="42" height="22" rx="2"/>
+<rect class="parity" x="658" y="86" width="42" height="32" rx="2"/>
+<rect class="check" x="658" y="122" width="42" height="5" rx="1"/>
+<text class="middle strong" x="679" y="107">P</text>
+<rect class="parity" x="658" y="136" width="42" height="32" rx="2"/>
+<rect class="check" x="658" y="172" width="42" height="5" rx="1"/>
+<text class="middle strong" x="679" y="157">P</text>
+<rect class="parity" x="658" y="186" width="42" height="32" rx="2"/>
+<rect class="check" x="658" y="222" width="42" height="5" rx="1"/>
+<text class="middle strong" x="679" y="207">P</text>
+<text class="middle mono small soft" x="728" y="44">11</text>
+<rect class="box" x="707" y="54" width="42" height="22" rx="2"/>
+<rect class="parity" x="707" y="86" width="42" height="32" rx="2"/>
+<rect class="check" x="707" y="122" width="42" height="5" rx="1"/>
+<text class="middle strong" x="728" y="107">P</text>
+<rect class="parity" x="707" y="136" width="42" height="32" rx="2"/>
+<rect class="check" x="707" y="172" width="42" height="5" rx="1"/>
+<text class="middle strong" x="728" y="157">P</text>
+<rect class="parity" x="707" y="186" width="42" height="32" rx="2"/>
+<rect class="check" x="707" y="222" width="42" height="5" rx="1"/>
+<text class="middle strong" x="728" y="207">P</text>
+<text class="middle mono small soft" x="777" y="44">12</text>
+<rect class="box" x="756" y="54" width="42" height="22" rx="2"/>
+<rect class="parity" x="756" y="86" width="42" height="32" rx="2"/>
+<rect class="check" x="756" y="122" width="42" height="5" rx="1"/>
+<text class="middle strong" x="777" y="107">P</text>
+<rect class="parity" x="756" y="136" width="42" height="32" rx="2"/>
+<rect class="check" x="756" y="172" width="42" height="5" rx="1"/>
+<text class="middle strong" x="777" y="157">P</text>
+<rect class="parity" x="756" y="186" width="42" height="32" rx="2"/>
+<rect class="check" x="756" y="222" width="42" height="5" rx="1"/>
+<text class="middle strong" x="777" y="207">P</text>
+<text class="middle mono small soft" x="826" y="44">13</text>
+<rect class="box" x="805" y="54" width="42" height="22" rx="2"/>
+<rect class="parity" x="805" y="86" width="42" height="32" rx="2"/>
+<rect class="check" x="805" y="122" width="42" height="5" rx="1"/>
+<text class="middle strong" x="826" y="107">P</text>
+<rect class="parity" x="805" y="136" width="42" height="32" rx="2"/>
+<rect class="check" x="805" y="172" width="42" height="5" rx="1"/>
+<text class="middle strong" x="826" y="157">P</text>
+<rect class="parity" x="805" y="186" width="42" height="32" rx="2"/>
+<rect class="check" x="805" y="222" width="42" height="5" rx="1"/>
+<text class="middle strong" x="826" y="207">P</text>
+<text class="soft" x="146" y="250">Each chunk is 3.3 MB. Any 10 of the 14 chunks in a stripe restore it.</text>
+</svg>

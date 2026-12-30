@@ -11,6 +11,7 @@
     <Project Path="src/ReedSolomon.NET/ReedSolomon.NET.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/ReedSolomon.NET.Benchmark/ReedSolomon.NET.Benchmark.csproj" />
     <Project Path="tests/ReedSolomon.NET.Tests/ReedSolomon.NET.Tests.csproj" />
   </Folder>
 </Solution>

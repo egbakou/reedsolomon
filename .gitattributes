@@ -1,0 +1,11 @@
+# Normalize line endings: store LF in the repo, let each OS check out its
+# native endings for text files. The index is already all-LF, so this adds
+# no renormalization churn; it just makes Windows/macOS checkouts behave
+# identically before the codebase starts being edited on both.
+* text=auto
+
+# Never touch binary assets.
+*.png binary
+*.jpg binary
+*.ico binary
+*.bin binary

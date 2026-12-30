@@ -262,3 +262,11 @@ paket-files/
 # Python Tools for Visual Studio (PTVS)
 __pycache__/
 *.pyc
+
+*.lscache
+
+*.DS_Store
+
+# Claude Code: ignore per-user noise but keep the project-shared settings file.
+.claude/*
+!.claude/settings.json

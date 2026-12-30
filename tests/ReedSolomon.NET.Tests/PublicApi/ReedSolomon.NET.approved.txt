@@ -6,15 +6,20 @@ namespace ReedSolomon.NET
         public int DataShards { get; }
         public int ParityShards { get; }
         public int TotalShards { get; }
+        public System.Threading.Tasks.Task DecodeAsync(System.Collections.Generic.IReadOnlyList<System.IO.Stream?> shards, System.IO.Stream destination, long length, ReedSolomon.NET.ReedSolomonStreamOptions? options = null, System.Threading.CancellationToken cancellationToken = default) { }
         public void Encode(byte[][] shards) { }
+        public System.Threading.Tasks.Task<long> EncodeAsync(System.IO.Stream source, System.Collections.Generic.IReadOnlyList<System.IO.Stream> shards, ReedSolomon.NET.ReedSolomonStreamOptions? options = null, System.Threading.CancellationToken cancellationToken = default) { }
+        public System.Threading.Tasks.Task EncodeParityAsync(System.Collections.Generic.IReadOnlyList<System.IO.Stream> data, System.Collections.Generic.IReadOnlyList<System.IO.Stream> parity, ReedSolomon.NET.ReedSolomonStreamOptions? options = null, System.Threading.CancellationToken cancellationToken = default) { }
         public void Join(byte[][] shards, System.Span<byte> destination) { }
         public byte[] Join(byte[][] shards, int length) { }
         public void Reconstruct(byte[][] shards) { }
         public void Reconstruct(byte[][] shards, byte[][] rebuilt) { }
+        public System.Threading.Tasks.Task ReconstructAsync(System.Collections.Generic.IReadOnlyList<System.IO.Stream?> shards, System.Collections.Generic.IReadOnlyList<System.IO.Stream?> rebuilt, ReedSolomon.NET.ReedSolomonStreamOptions? options = null, System.Threading.CancellationToken cancellationToken = default) { }
         public void ReconstructData(byte[][] shards) { }
         public byte[][] Split(System.ReadOnlySpan<byte> data) { }
         public void Update(byte[][] shards, int shardIndex, System.ReadOnlySpan<byte> newData) { }
         public bool Verify(byte[][] shards) { }
+        public System.Threading.Tasks.Task<bool> VerifyAsync(System.Collections.Generic.IReadOnlyList<System.IO.Stream> shards, ReedSolomon.NET.ReedSolomonStreamOptions? options = null, System.Threading.CancellationToken cancellationToken = default) { }
     }
     public sealed class ReedSolomonOptions : System.IEquatable<ReedSolomon.NET.ReedSolomonOptions>
     {
@@ -22,5 +27,13 @@ namespace ReedSolomon.NET
         public int MaxCachedDecodeMatrices { get; init; }
         public int MaxDegreeOfParallelism { get; init; }
         public static ReedSolomon.NET.ReedSolomonOptions Default { get; }
+    }
+    public sealed class ReedSolomonStreamOptions : System.IEquatable<ReedSolomon.NET.ReedSolomonStreamOptions>
+    {
+        public ReedSolomonStreamOptions() { }
+        public int ChunkSize { get; init; }
+        public int MaxConcurrentReads { get; init; }
+        public int MaxConcurrentWrites { get; init; }
+        public static ReedSolomon.NET.ReedSolomonStreamOptions Default { get; }
     }
 }

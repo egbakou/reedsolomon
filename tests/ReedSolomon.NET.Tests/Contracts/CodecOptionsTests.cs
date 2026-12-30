@@ -2,6 +2,7 @@ namespace ReedSolomon.NET.Tests.Contracts;
 
 public class CodecOptionsTests
 {
+    // Shards written with the default chunk size decode only with the same one.
     [Fact]
     public void DefaultValues_AreUnchanged()
     {
@@ -9,6 +10,12 @@ public class CodecOptionsTests
         codecOptions.MaxDegreeOfParallelism.ShouldBe(-1);
         codecOptions.MaxCachedDecodeMatrices.ShouldBe(1024);
         codecOptions.ShouldBe(ReedSolomonOptions.Default);
+
+        var streamOptions = new ReedSolomonStreamOptions();
+        streamOptions.ChunkSize.ShouldBe(65_536);
+        streamOptions.MaxConcurrentReads.ShouldBe(1);
+        streamOptions.MaxConcurrentWrites.ShouldBe(1);
+        streamOptions.ShouldBe(ReedSolomonStreamOptions.Default);
     }
 
     [Theory]

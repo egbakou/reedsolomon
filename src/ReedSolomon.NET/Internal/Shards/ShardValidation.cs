@@ -56,6 +56,25 @@ internal static class ShardValidation
         }
     }
 
+    // Encoding and verifying need every stream. Finding a missing one halfway
+    // through would leave partially written shards behind.
+    public static void ThrowIfAnyStreamIsMissing(
+        IReadOnlyList<Stream?> streams,
+        int expectedCount,
+        string parameterName)
+    {
+        ArgumentNullException.ThrowIfNull(streams, parameterName);
+        ThrowIfWrongCount(streams.Count, expectedCount, parameterName);
+
+        for (var i = 0; i < streams.Count; i++)
+        {
+            if (streams[i] is null)
+            {
+                throw new ArgumentException($"Stream {i} is null.", parameterName);
+            }
+        }
+    }
+
     /// <summary>
     /// Checks the new content of one data shard. The shards must already be valid.
     /// </summary>
@@ -86,6 +105,20 @@ internal static class ShardValidation
             if (i != shardIndex && ReferenceEquals(shards[i], oldData))
             {
                 throw new ArgumentException($"Data shard {i} must not alias the shard being replaced.", nameof(shards));
+            }
+        }
+    }
+
+    /// <summary>
+    /// Checks the streams that receive rebuilt shards.
+    /// </summary>
+    public static void ValidateRebuiltStreams(IReadOnlyList<Stream?> shards, IReadOnlyList<Stream?> rebuilt)
+    {
+        for (var i = 0; i < rebuilt.Count; i++)
+        {
+            if (rebuilt[i] is not null && shards[i] is not null)
+            {
+                throw new ArgumentException($"Shard {i} is present, so it cannot be rebuilt.", nameof(rebuilt));
             }
         }
     }

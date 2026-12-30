@@ -43,6 +43,23 @@ internal sealed class ShardRebuilder(RecoveryPlanner planner, ShardMultiplier mu
         Rebuild(plan, shards, outputs, shardLength);
     }
 
+    /// <summary>
+    /// Rebuilds the outputs of a plan inside a chunk, which has an array for every shard.
+    /// </summary>
+    public void RebuildChunk(RecoveryPlan plan, byte[][] chunk, int shardLength)
+    {
+        var outputs = Array.ConvertAll(plan.OutputIndices, index => chunk[index]);
+        Rebuild(plan, shards: chunk, outputs, shardLength);
+    }
+
+    public RecoveryPlan PlanRecovery(IReadOnlyList<Stream?> shards, Func<int, bool> isWanted)
+    {
+        ArgumentNullException.ThrowIfNull(shards);
+        ShardValidation.ThrowIfWrongCount(shards.Count, totalShards, nameof(shards));
+
+        return PlanRecovery(isPresent: index => shards[index] is not null, isWanted);
+    }
+
     private (RecoveryPlan Plan, int ShardLength) PlanRecovery(byte[][] shards, Func<int, bool> isWanted)
     {
         ArgumentNullException.ThrowIfNull(shards);

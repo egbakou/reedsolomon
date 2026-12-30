@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 370" width="860" height="370" role="img">
+<title>Encode turns the four parts of a file into six shards on six disks. Two disks fail. Decode restores the file from the other four.</title>
+<style>
+  text { font: 15px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2328; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .strong { font-weight: 600; }
+  .soft { fill: #59636e; }
+  .middle { text-anchor: middle; }
+  .paper { fill: #ffffff; }
+  .box { fill: #ffffff; stroke: #8c959f; }
+  .data { fill: #cfe3f8; stroke: #3b73b9; }
+  .parity { fill: #fde0c2; stroke: #c8751c; }
+  .wire { fill: none; stroke: #8c959f; stroke-width: 1.5; }
+  .tip { fill: #8c959f; }
+  .lost { fill: none; stroke: #cf222e; stroke-dasharray: 4 4; }
+  .red { fill: #cf222e; }
+  @media (prefers-color-scheme: dark) {
+    text { fill: #e6edf3; }
+    .soft { fill: #9198a1; }
+    .paper { fill: #0d1117; }
+    .box { fill: #0d1117; stroke: #6e7681; }
+    .data { fill: #17385c; stroke: #5b9be0; }
+    .parity { fill: #52330f; stroke: #dc9142; }
+    .wire { stroke: #6e7681; }
+    .tip { fill: #6e7681; }
+    .lost { stroke: #f85149; }
+    .red { fill: #f85149; }
+  }
+</style>
+<rect class="paper" width="860" height="370"/>
+<path class="box" d="M16 14h94l18 18V228H16z"/>
+<path class="box" d="M110 14v18h18"/>
+<rect class="data" x="30" y="40" width="84" height="36" rx="3"/>
+<text class="middle strong" x="72" y="63">1</text>
+<rect class="data" x="30" y="86" width="84" height="36" rx="3"/>
+<text class="middle strong" x="72" y="109">2</text>
+<rect class="data" x="30" y="132" width="84" height="36" rx="3"/>
+<text class="middle strong" x="72" y="155">3</text>
+<rect class="data" x="30" y="178" width="84" height="36" rx="3"/>
+<text class="middle strong" x="72" y="201">4</text>
+<text class="middle strong" x="72" y="252">data.iso</text>
+<text class="middle soft" x="72" y="272">1 GB</text>
+<path class="box" d="M732 14h94l18 18V228H732z"/>
+<path class="box" d="M826 14v18h18"/>
+<rect class="data" x="746" y="40" width="84" height="36" rx="3"/>
+<text class="middle strong" x="788" y="63">1</text>
+<rect class="data" x="746" y="86" width="84" height="36" rx="3"/>
+<text class="middle strong" x="788" y="109">2</text>
+<rect class="data" x="746" y="132" width="84" height="36" rx="3"/>
+<text class="middle strong" x="788" y="155">3</text>
+<rect class="data" x="746" y="178" width="84" height="36" rx="3"/>
+<text class="middle strong" x="788" y="201">4</text>
+<text class="middle strong" x="788" y="252">data.iso</text>
+<text class="middle soft" x="788" y="272">the same 1 GB</text>
+<rect class="box" x="184" y="24" width="80" height="298" rx="4"/>
+<text class="middle mono strong" x="224" y="178">Encode</text>
+<rect class="box" x="596" y="24" width="80" height="298" rx="4"/>
+<text class="middle mono strong" x="636" y="178">Decode</text>
+<path class="wire" d="M128 58H178"/>
+<path class="tip" d="M184 58l-8 -4v8z"/>
+<path class="wire" d="M676 58H726"/>
+<path class="tip" d="M732 58l-8 -4v8z"/>
+<path class="wire" d="M128 104H178"/>
+<path class="tip" d="M184 104l-8 -4v8z"/>
+<path class="wire" d="M676 104H726"/>
+<path class="tip" d="M732 104l-8 -4v8z"/>
+<path class="wire" d="M128 150H178"/>
+<path class="tip" d="M184 150l-8 -4v8z"/>
+<path class="wire" d="M676 150H726"/>
+<path class="tip" d="M732 150l-8 -4v8z"/>
+<path class="wire" d="M128 196H178"/>
+<path class="tip" d="M184 196l-8 -4v8z"/>
+<path class="wire" d="M676 196H726"/>
+<path class="tip" d="M732 196l-8 -4v8z"/>
+<path class="wire" d="M264 58H314"/>
+<path class="tip" d="M320 58l-8 -4v8z"/>
+<rect class="box" x="320" y="40" width="220" height="36" rx="4"/>
+<text class="soft" x="334" y="63">disk 1</text>
+<rect class="data" x="424" y="45" width="108" height="26" rx="2"/>
+<text class="middle strong" x="478" y="63">data 1</text>
+<path class="wire" d="M540 58H590"/>
+<path class="tip" d="M596 58l-8 -4v8z"/>
+<path class="wire" d="M264 104H314"/>
+<path class="tip" d="M320 104l-8 -4v8z"/>
+<rect class="lost" x="320" y="86" width="220" height="36" rx="4"/>
+<text class="soft" x="334" y="109">disk 2</text>
+<text class="middle red strong" x="478" y="109">failed</text>
+<path class="wire" d="M264 150H314"/>
+<path class="tip" d="M320 150l-8 -4v8z"/>
+<rect class="box" x="320" y="132" width="220" height="36" rx="4"/>
+<text class="soft" x="334" y="155">disk 3</text>
+<rect class="data" x="424" y="137" width="108" height="26" rx="2"/>
+<text class="middle strong" x="478" y="155">data 3</text>
+<path class="wire" d="M540 150H590"/>
+<path class="tip" d="M596 150l-8 -4v8z"/>
+<path class="wire" d="M264 196H314"/>
+<path class="tip" d="M320 196l-8 -4v8z"/>
+<rect class="box" x="320" y="178" width="220" height="36" rx="4"/>
+<text class="soft" x="334" y="201">disk 4</text>
+<rect class="data" x="424" y="183" width="108" height="26" rx="2"/>
+<text class="middle strong" x="478" y="201">data 4</text>
+<path class="wire" d="M540 196H590"/>
+<path class="tip" d="M596 196l-8 -4v8z"/>
+<path class="wire" d="M264 242H314"/>
+<path class="tip" d="M320 242l-8 -4v8z"/>
+<rect class="lost" x="320" y="224" width="220" height="36" rx="4"/>
+<text class="soft" x="334" y="247">disk 5</text>
+<text class="middle red strong" x="478" y="247">failed</text>
+<path class="wire" d="M264 288H314"/>
+<path class="tip" d="M320 288l-8 -4v8z"/>
+<rect class="box" x="320" y="270" width="220" height="36" rx="4"/>
+<text class="soft" x="334" y="293">disk 6</text>
+<rect class="parity" x="424" y="275" width="108" height="26" rx="2"/>
+<text class="middle strong" x="478" y="293">parity 2</text>
+<path class="wire" d="M540 288H590"/>
+<path class="tip" d="M596 288l-8 -4v8z"/>
+<text class="middle soft" x="430" y="344">250 MB on each disk, any 4 of the 6 are enough</text>
+</svg>

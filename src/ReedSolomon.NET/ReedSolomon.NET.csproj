@@ -5,16 +5,17 @@
     <IsAotCompatible>true</IsAotCompatible>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <PackageId>ReedSolomon.NET</PackageId>
-    <Version>1.2.0</Version>
+    <Version>2.0.0</Version>
     <Authors>Laurent Egbakou</Authors>
     <PackageIcon>logo.png</PackageIcon>
-    <PackageTags>reedsolomon,erasure,coding,shard,parity,storage</PackageTags>
-    <Description>Reed-Solomon Erasure Coding in C#/.NET</Description>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageTags>reedsolomon,erasure,coding,shard,parity,storage,simd,avx2,avx512,gfni,neon,arm64</PackageTags>
+    <Description>Reed-Solomon Erasure Coding in C#/.NET 10+ with SIMD acceleration (GFNI/AVX-512/AVX2/SSSE3/NEON)</Description>
     <PackageProjectUrl>https://github.com/egbakou/reedsolomon</PackageProjectUrl>
     <RepositoryType>git</RepositoryType>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <RepositoryUrl>https://github.com/egbakou/reedsolomon</RepositoryUrl>
-    <PackageReleaseNotes>See: https://github.com/egbakou/reedsolomon </PackageReleaseNotes>
+    <PackageReleaseNotes>Version 2 is a rewrite for .NET 10 and later, and the version 1 API is gone: see CHANGELOG.md in the repository for how to migrate. One class, ReedSolomonCodec, with GFNI, AVX-512, AVX2, SSSE3, and ARM NEON kernels, streaming in constant memory, and incremental updates. Parity bytes have not changed, so version 1 shards stay readable.</PackageReleaseNotes>
     <Copyright>Copyright 2022-2026</Copyright>
     <NeutralLanguage>en</NeutralLanguage>
     <DebugType>embedded</DebugType>
@@ -25,6 +26,22 @@
   <ItemGroup>
     <None Include="..\..\assets\logo.png" Pack="true" Visible="false" PackagePath="" />
   </ItemGroup>
+
+  <!-- nuget.org shows no HTML and follows no relative links, so the package gets a copy
+       of the README without images and folded tables, and with full links. -->
+  <Target Name="AddPackageReadme" BeforeTargets="_GetPackageFiles">
+    <PropertyGroup>
+      <PackageReadmePath>$(IntermediateOutputPath)README.md</PackageReadmePath>
+      <ReadmeText>$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)../../README.md'))</ReadmeText>
+      <ReadmeText>$([System.Text.RegularExpressions.Regex]::Replace($(ReadmeText), '%3Cimg [^%3E]*%3E', ''))</ReadmeText>
+      <ReadmeText>$([System.Text.RegularExpressions.Regex]::Replace($(ReadmeText), '(?s)%3Cdetails%3E.*?%3C/details%3E\s*', ''))</ReadmeText>
+      <ReadmeText>$([System.Text.RegularExpressions.Regex]::Replace($(ReadmeText), '\]\((?!https?:|#)', '](https://github.com/egbakou/reedsolomon/blob/main/'))</ReadmeText>
+    </PropertyGroup>
+    <WriteLinesToFile File="$(PackageReadmePath)" Lines="$([MSBuild]::Escape($(ReadmeText)))" Overwrite="true" />
+    <ItemGroup>
+      <None Include="$(PackageReadmePath)" Pack="true" Visible="false" PackagePath="" />
+    </ItemGroup>
+  </Target>
 
   <ItemGroup>
     <InternalsVisibleTo Include="ReedSolomon.NET.Tests" />

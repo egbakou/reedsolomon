@@ -1,0 +1,18 @@
+name: Auto Labeler
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, edited]
+
+permissions: {}
+
+jobs:
+  auto_label:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: release-drafter/release-drafter/autolabeler@a8c0645c9a394340fc4c35b945a4c5d227fd82da # v8.1.0
+        with:
+          config-name: release-drafter-template.yml

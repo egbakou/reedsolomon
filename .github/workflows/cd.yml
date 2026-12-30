@@ -1,50 +1,70 @@
-# This is a basic workflow to help you get started with Actions
-
 name: CD
-
-# Controls when the action will run. Triggers the workflow on push or pull request
-# events but only for the master branch
-#on:
-#  push:
-#    tags:
-#    - '*'
 
 on:
   release:
-    types: [published]
-    
-# A workflow run is made up of one or more jobs that can run sequentially or in parallel
+    types: [published, released]
+
+permissions: {}
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
 jobs:
-  # This workflow contains a single job called "build"
-  build:
-    # The type of runner that the job will run on
+  verify-nuget-login:
+    if: github.event.action == 'published' && github.event.release.prerelease
     runs-on: ubuntu-latest
+    permissions:
+      id-token: write
 
-    # Steps represent a sequence of tasks that will be executed as part of the job
     steps:
-    # Checks-out your repository under $GITHUB_WORKSPACE, so your job can access it
-    - uses: actions/checkout@v4
-
-    # Runs a single command using the runners shell
-    - name: Setup .NET Core
-      uses: actions/setup-dotnet@v4
+    - name: Check the NuGet trusted publishing login
+      uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
       with:
-        dotnet-version: 8.0.x
+        user: ${{ secrets.NUGET_USER }}
 
-    - name: Build
-      run: dotnet build --configuration Release
+  publish:
+    if: github.event.action == 'released'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
+
+    - name: Setup .NET
+      uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+      with:
+        global-json-file: global.json
+
+    # Otherwise the package would get the version in the project file, whatever the tag.
+    - name: Check that the tag matches the package version
+      run: test "${TAG#v}" = "$(dotnet msbuild -getProperty:Version)"
+      env:
+        TAG: ${{ github.event.release.tag_name }}
       working-directory: ./src/ReedSolomon.NET
+
+    - name: Build solution
+      run: dotnet build --configuration Release --warnaserror
 
     - name: Run unit tests
-      run: dotnet test --configuration Release
+      run: dotnet test --configuration Release --no-build
       working-directory: ./tests/ReedSolomon.NET.Tests
 
-    - name: Generate nuget package
-      run: dotnet pack --configuration Release -o nupkg
+    - name: Pack
+      run: dotnet pack --configuration Release --no-build -o nupkg
       working-directory: ./src/ReedSolomon.NET
 
-    - name: Publish nuget package
-      run: find . -name *.nupkg -type f -print0 | xargs -0 -I pkg dotnet nuget push pkg -k $nuget_api_key -s "https://api.nuget.org/v3/index.json" --skip-duplicate
+    - name: Get a temporary NuGet API key
+      id: nuget-login
+      uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
+      with:
+        user: ${{ secrets.NUGET_USER }}
+
+    - name: Publish to NuGet
+      run: dotnet nuget push ./src/ReedSolomon.NET/nupkg/*.nupkg -k "$NUGET_AUTH_TOKEN" -s https://api.nuget.org/v3/index.json --skip-duplicate
       env:
-        nuget_api_key: ${{ secrets.NUGET_API_KEY }}
-      working-directory: ./src/ReedSolomon.NET/nupkg
+        NUGET_AUTH_TOKEN: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}

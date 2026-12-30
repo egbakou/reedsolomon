@@ -43,11 +43,37 @@ internal static class ShardData
         return copy;
     }
 
+    /// <summary>
+    /// The same shards, with null for each lost one.
+    /// </summary>
+    public static byte[][] WithoutShards(byte[][] shards, params int[] lostIndices)
+        => [.. shards.Select((shard, index) => lostIndices.Contains(index) ? null! : shard)];
+
     public static byte[] RandomBytes(int length, int seed)
     {
         var buffer = new byte[length];
         new Random(seed).NextBytes(buffer);
 
         return buffer;
+    }
+
+    /// <summary>
+    /// Every way to choose <paramref name="size"/> of the numbers below <paramref name="count"/>.
+    /// </summary>
+    public static IEnumerable<int[]> Combinations(int count, int size)
+    {
+        if (size == 0)
+        {
+            yield return [];
+            yield break;
+        }
+
+        for (var last = size - 1; last < count; last++)
+        {
+            foreach (var smallerNumbers in Combinations(last, size - 1))
+            {
+                yield return [.. smallerNumbers, last];
+            }
+        }
     }
 }

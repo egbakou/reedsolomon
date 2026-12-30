@@ -13,6 +13,21 @@ public class InvalidArgumentTests
     }
 
     [Fact]
+    public void Reconstruct_FewerThanDataShardsPresent_Throws()
+    {
+        var codec = new ReedSolomonCodec(5, 3);
+        var shards = MakeEncodedShards(codec, shardSize: 128, seed: 9);
+
+        const int LostShards = 4;
+        for (var i = 0; i < LostShards; i++)
+        {
+            shards[i] = null!;
+        }
+
+        Should.Throw<ArgumentException>(() => codec.Reconstruct(shards));
+    }
+
+    [Fact]
     public void InMemoryMethods_RejectMissingOrUnequalShards()
     {
         var codec = new ReedSolomonCodec(2, 1);
@@ -25,5 +40,7 @@ public class InvalidArgumentTests
             Should.Throw<ArgumentException>(() => codec.Encode(shards));
             Should.Throw<ArgumentException>(() => codec.Verify(shards));
         }
+
+        Should.Throw<ArgumentException>(() => codec.Reconstruct(unequal));
     }
 }

@@ -1,14 +1,21 @@
 using ReedSolomon.NET.Internal.Arithmetic;
 using ReedSolomon.NET.Internal.Multiplication;
 using ReedSolomon.NET.Internal.Parity;
+using ReedSolomon.NET.Internal.Recovery;
 using ReedSolomon.NET.Internal.Shards;
 
 namespace ReedSolomon.NET;
 
 /// <summary>
-/// Computes the parity shards of data shards, and checks and updates them.
+/// Encodes data into data and parity shards, and rebuilds lost shards from the
+/// ones that remain.
 /// </summary>
 /// <remarks>
+/// <para>
+/// Any combination of lost shards can be rebuilt as long as at least
+/// <see cref="DataShards"/> of them remain. The codec cannot tell which shard is
+/// corrupt, so store a checksum per shard and treat a mismatch as a lost shard.
+/// </para>
 /// <para>
 /// In a shard array, data shards come first and parity shards follow, all of the
 /// same length.
@@ -18,6 +25,17 @@ namespace ReedSolomon.NET;
 /// has its own buffers and streams. Creating one is not free, so share it.
 /// </para>
 /// </remarks>
+/// <example>
+/// <code>
+/// var codec = new ReedSolomonCodec(dataShards: 10, parityShards: 4);
+/// byte[][] shards = codec.Split(data);
+/// codec.Encode(shards);
+///
+/// shards[2] = []; // lost
+/// codec.Reconstruct(shards);
+/// byte[] restored = codec.Join(shards, data.Length);
+/// </code>
+/// </example>
 public sealed class ReedSolomonCodec
 {
     /// <summary>
@@ -26,6 +44,7 @@ public sealed class ReedSolomonCodec
     private const int MaxTotalShards = 256;
 
     private readonly ParityCalculator _parity;
+    private readonly ShardRebuilder _rebuilder;
 
     /// <summary>
     /// Creates a codec for a fixed number of data and parity shards.
@@ -52,8 +71,10 @@ public sealed class ReedSolomonCodec
         var codingMatrix = Matrix.BuildCodingMatrix(dataShards, TotalShards);
         var parityRows = codingMatrix[dataShards..];
         var multiplier = new ShardMultiplier(dataShards, options.Workers);
+        var planner = new RecoveryPlanner(codingMatrix, dataShards, options.MaxCachedDecodeMatrices);
 
         _parity = new ParityCalculator(parityRows, dataShards, multiplier);
+        _rebuilder = new ShardRebuilder(planner, multiplier, TotalShards);
     }
 
     /// <summary>
@@ -70,6 +91,8 @@ public sealed class ReedSolomonCodec
     /// Number of data and parity shards together.
     /// </summary>
     public int TotalShards => DataShards + ParityShards;
+
+    internal int CachedPlanCount => _rebuilder.CachedPlanCount;
 
     /// <summary>
     /// Computes the parity shards from the data shards, in place.
@@ -103,6 +126,54 @@ public sealed class ReedSolomonCodec
     }
 
     /// <summary>
+    /// Rebuilds every lost shard, data and parity.
+    /// </summary>
+    /// <param name="shards">
+    /// All shards, with null or an empty array for each lost one. Those entries
+    /// are replaced by new arrays.
+    /// </param>
+    /// <exception cref="ArgumentException">
+    /// Fewer than <see cref="DataShards"/> shards are present, or their lengths differ.
+    /// </exception>
+    public void Reconstruct(byte[][] shards)
+        => _rebuilder.RebuildInPlace(shards, endIndex: TotalShards);
+
+    /// <summary>
+    /// Rebuilds the lost shards you choose, into arrays you provide.
+    /// </summary>
+    /// <remarks>
+    /// Use it to rebuild many shard sets with the same arrays, or when only some of
+    /// the lost shards are needed.
+    /// </remarks>
+    /// <param name="shards">All shards, with null or an empty array for each lost one. They are not modified.</param>
+    /// <param name="rebuilt">
+    /// One entry per shard, in the same order: the array that receives it, or null or
+    /// an empty array when the shard is present or not needed. An array can be longer
+    /// than the shards, for example a pooled one: only its first bytes are written.
+    /// </param>
+    /// <exception cref="ArgumentException">
+    /// Fewer than <see cref="DataShards"/> shards are present, or their lengths
+    /// differ. Or an array in <paramref name="rebuilt"/> is for a shard that is
+    /// present, is shorter than the shards, or is also used for another shard.
+    /// </exception>
+    public void Reconstruct(byte[][] shards, byte[][] rebuilt)
+        => _rebuilder.RebuildInto(shards, rebuilt);
+
+    /// <summary>
+    /// Rebuilds the lost data shards and leaves lost parity shards alone. Faster
+    /// than <see cref="Reconstruct(byte[][])"/> when only the data is needed.
+    /// </summary>
+    /// <param name="shards">
+    /// All shards, with null or an empty array for each lost one. The entries of
+    /// lost data shards are replaced by new arrays.
+    /// </param>
+    /// <exception cref="ArgumentException">
+    /// Fewer than <see cref="DataShards"/> shards are present, or their lengths differ.
+    /// </exception>
+    public void ReconstructData(byte[][] shards)
+        => _rebuilder.RebuildInPlace(shards, endIndex: DataShards);
+
+    /// <summary>
     /// Replaces one data shard and adjusts the parity to match. Much cheaper than
     /// <see cref="Encode"/>, because the other data shards are not read.
     /// </summary>
@@ -125,4 +196,48 @@ public sealed class ReedSolomonCodec
 
         _parity.Update(shards, shardIndex, newData);
     }
+
+    /// <summary>
+    /// Splits data into shards ready for <see cref="Encode"/>. The last data
+    /// shards are padded with zeros, so keep the original length for
+    /// <see cref="Join(byte[][], int)"/>.
+    /// </summary>
+    /// <param name="data">Data to split. Must not be empty.</param>
+    /// <returns><see cref="TotalShards"/> new arrays. The parity shards are zero.</returns>
+    /// <exception cref="ArgumentException">The data is empty.</exception>
+    public byte[][] Split(ReadOnlySpan<byte> data)
+        => ShardLayout.Split(data, DataShards, ParityShards);
+
+    /// <summary>
+    /// Joins the data shards back into the original data.
+    /// </summary>
+    /// <param name="shards">The data shards. Parity shards may follow and are ignored.</param>
+    /// <param name="length">Length of the original data.</param>
+    /// <returns>A new array with the original data.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">The length is negative.</exception>
+    /// <exception cref="ArgumentException">
+    /// A data shard that is needed is missing, or its length differs from the others.
+    /// </exception>
+    /// <exception cref="InvalidDataException">The data shards hold fewer bytes than the length.</exception>
+    public byte[] Join(byte[][] shards, int length)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(length);
+
+        var data = new byte[length];
+        Join(shards, data);
+
+        return data;
+    }
+
+    /// <summary>
+    /// Joins the data shards back into the original data, in a buffer you provide.
+    /// </summary>
+    /// <param name="shards">The data shards. Parity shards may follow and are ignored.</param>
+    /// <param name="destination">Receives the data. Its length must be that of the original data.</param>
+    /// <exception cref="ArgumentException">
+    /// A data shard that is needed is missing, or its length differs from the others.
+    /// </exception>
+    /// <exception cref="InvalidDataException">The data shards hold fewer bytes than the destination.</exception>
+    public void Join(byte[][] shards, Span<byte> destination)
+        => ShardLayout.Join(shards, DataShards, destination);
 }

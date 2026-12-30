@@ -7,12 +7,19 @@ namespace ReedSolomon.NET
         public int ParityShards { get; }
         public int TotalShards { get; }
         public void Encode(byte[][] shards) { }
+        public void Join(byte[][] shards, System.Span<byte> destination) { }
+        public byte[] Join(byte[][] shards, int length) { }
+        public void Reconstruct(byte[][] shards) { }
+        public void Reconstruct(byte[][] shards, byte[][] rebuilt) { }
+        public void ReconstructData(byte[][] shards) { }
+        public byte[][] Split(System.ReadOnlySpan<byte> data) { }
         public void Update(byte[][] shards, int shardIndex, System.ReadOnlySpan<byte> newData) { }
         public bool Verify(byte[][] shards) { }
     }
     public sealed class ReedSolomonOptions : System.IEquatable<ReedSolomon.NET.ReedSolomonOptions>
     {
         public ReedSolomonOptions() { }
+        public int MaxCachedDecodeMatrices { get; init; }
         public int MaxDegreeOfParallelism { get; init; }
         public static ReedSolomon.NET.ReedSolomonOptions Default { get; }
     }

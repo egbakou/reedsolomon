@@ -89,4 +89,43 @@ internal static class ShardValidation
             }
         }
     }
+
+    /// <summary>
+    /// Checks the arrays that receive rebuilt shards.
+    /// </summary>
+    public static void ValidateRebuiltArrays(byte[][] shards, byte[][] rebuilt, int shardLength)
+    {
+        for (var i = 0; i < rebuilt.Length; i++)
+        {
+            if (rebuilt[i] is not { Length: > 0 } output)
+            {
+                continue;
+            }
+
+            // Otherwise a reused array would keep the shard of the previous set, and
+            // the caller would not notice.
+            if (shards[i] is { Length: > 0 })
+            {
+                throw new ArgumentException($"Shard {i} is present, so it cannot be rebuilt.", nameof(rebuilt));
+            }
+
+            if (output.Length < shardLength)
+            {
+                throw new ArgumentException(
+                    $"The array for shard {i} has length {output.Length}; expected at least {shardLength}.",
+                    nameof(rebuilt));
+            }
+
+            // Any present shard counts, also one that is not read: writing to it
+            // would destroy it.
+            var isAlsoAShard = Array.IndexOf(shards, output) >= 0;
+            var isUsedTwice = Array.IndexOf(rebuilt, output) != i;
+            if (isAlsoAShard || isUsedTwice)
+            {
+                throw new ArgumentException(
+                    $"The array for shard {i} must not alias another shard.",
+                    nameof(rebuilt));
+            }
+        }
+    }
 }

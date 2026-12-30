@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.0.0 (unreleased)
+## 2.0.0 (December 30, 2026)
 
 A rewrite with a new API for .NET 10 and later. The parity bytes have not changed, so
 shards written by version 1 stay readable.

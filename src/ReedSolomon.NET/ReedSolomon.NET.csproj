@@ -3,6 +3,7 @@
   <PropertyGroup>
     <IsPackable>true</IsPackable>
     <IsAotCompatible>true</IsAotCompatible>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <PackageId>ReedSolomon.NET</PackageId>
     <Version>1.2.0</Version>
     <Authors>Laurent Egbakou</Authors>

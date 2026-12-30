@@ -19,6 +19,32 @@ public class MaxShardBoundaryTests
 
     [Theory]
     [MemberData(nameof(Shapes))]
+    public void Reconstruct_RecoversAllMissingDataShards(int dataShards, int parityShards)
+    {
+        var codec = new ReedSolomonCodec(dataShards, parityShards);
+        var original = MakeEncodedShards(codec, ShardSize, seed: 202);
+        var shards = DeepCopy(original);
+
+        var lostCount = Math.Min(parityShards, dataShards);
+        for (var i = 0; i < lostCount; i++)
+        {
+            shards[i] = null!;
+        }
+
+        codec.Reconstruct(shards);
+
+        for (var i = 0; i < lostCount; i++)
+        {
+            shards[i].ShouldBe(original[i]);
+        }
+
+        codec
+            .Verify(shards)
+            .ShouldBeTrue();
+    }
+
+    [Theory]
+    [MemberData(nameof(Shapes))]
     public void Update_KeepsParityValid(int dataShards, int parityShards)
     {
         var codec = new ReedSolomonCodec(dataShards, parityShards);

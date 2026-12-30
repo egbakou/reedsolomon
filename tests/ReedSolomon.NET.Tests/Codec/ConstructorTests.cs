@@ -11,4 +11,19 @@ public class ConstructorTests
     {
         Should.Throw<ArgumentOutOfRangeException>(() => new ReedSolomonCodec(dataShards, parityShards));
     }
+
+    [Theory]
+    [InlineData(0, -1)]
+    [InlineData(-2, -1)]
+    [InlineData(-1, -2)]
+    public void InvalidOptions_Throw(int maxDegreeOfParallelism, int maxCachedDecodeMatrices)
+    {
+        var options = new ReedSolomonOptions
+        {
+            MaxDegreeOfParallelism = maxDegreeOfParallelism,
+            MaxCachedDecodeMatrices = maxCachedDecodeMatrices,
+        };
+
+        Should.Throw<ArgumentOutOfRangeException>(() => new ReedSolomonCodec(dataShards: 4, parityShards: 2, options));
+    }
 }

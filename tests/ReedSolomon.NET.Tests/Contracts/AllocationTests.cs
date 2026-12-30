@@ -93,4 +93,67 @@ public class AllocationTests
         isValid.ShouldBeTrue();
         allocated.ShouldBe(0L, "Verify must not allocate on the serial steady-state path.");
     }
+
+    [Fact]
+    public void Reconstruct_AllocatesOnlyTheDocumentedRecoveryBuffers()
+    {
+        const int DataShards = 10;
+        const int ParityShards = 4;
+        const int ShardSize = 64 * 1024;
+        const int WarmupRuns = 5;
+        const int MissingIndex = 2;
+
+        // For the array of inputs and the parallel dispatch.
+        const int OtherAllocatedBytes = 4 * 1024;
+        const int MaxAllocatedBytes = ShardSize + OtherAllocatedBytes;
+
+        var codec = new ReedSolomonCodec(DataShards, ParityShards);
+        var template = MakeEncodedShards(codec, ShardSize, seed: 300);
+
+        for (var i = 0; i < WarmupRuns; i++)
+        {
+            var warm = DeepCopy(template);
+            warm[MissingIndex] = null!;
+            codec.Reconstruct(warm);
+        }
+
+        var shards = DeepCopy(template);
+        shards[MissingIndex] = null!;
+
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        codec.Reconstruct(shards);
+        var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+
+        allocated.ShouldBeLessThan(MaxAllocatedBytes,
+            $"Reconstruct allocated {allocated:N0} bytes (limit {MaxAllocatedBytes:N0}); "
+            + $"the recovery buffer alone is {ShardSize:N0} B, anything past that is small-temp overhead.");
+    }
+
+    [Fact]
+    public void ReconstructInto_DoesNotAllocateShards()
+    {
+        const int ShardSize = 64 * 1024;
+        const int LostIndex = 2;
+
+        // The lists of inputs and outputs, whatever the shard size.
+        const int MaxAllocatedBytes = 2 * 1024;
+
+        // One core, so that the limit does not depend on the parallel dispatch.
+        var codec = new ReedSolomonCodec(
+            dataShards: 10,
+            parityShards: 4,
+            new ReedSolomonOptions { MaxDegreeOfParallelism = 1 });
+        var shards = MakeEncodedShards(codec, ShardSize, seed: 301);
+        shards[LostIndex] = null!;
+
+        var rebuilt = new byte[codec.TotalShards][];
+        rebuilt[LostIndex] = new byte[ShardSize];
+        codec.Reconstruct(shards, rebuilt);
+
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        codec.Reconstruct(shards, rebuilt);
+        var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+
+        allocated.ShouldBeLessThan(MaxAllocatedBytes);
+    }
 }

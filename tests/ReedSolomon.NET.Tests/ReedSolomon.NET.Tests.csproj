@@ -21,6 +21,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\ReedSolomon.NET\ReedSolomon.NET.csproj" />
+    <ProjectReference Include="..\..\src\ReedSolomon.NET.Sample\ReedSolomon.NET.Sample.csproj" />
   </ItemGroup>
 
 </Project>

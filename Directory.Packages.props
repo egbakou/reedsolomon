@@ -9,6 +9,12 @@
     <GlobalPackageReference Include="Roslynator.Formatting.Analyzers" Version="5.1.1" />
   </ItemGroup>
 
+  <ItemGroup Label="Sample">
+    <PackageVersion Include="Downloader" Version="7.1.0" />
+    <PackageVersion Include="Spectre.Console" Version="0.57.2" />
+    <PackageVersion Include="Spectre.Console.Cli" Version="0.57.2" />
+  </ItemGroup>
+
   <ItemGroup Label="Tests">
     <PackageVersion Include="coverlet.collector" Version="10.1.1" />
     <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />

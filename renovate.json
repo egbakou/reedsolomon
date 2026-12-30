@@ -2,5 +2,18 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
     "local>egbakou/renovate-config"
+  ],
+  "packageRules": [
+    {
+      "description": "Update the Spectre.Console packages together, because the CLI package needs the same version",
+      "matchPackageNames": ["Spectre.Console", "Spectre.Console.Cli"],
+      "groupName": "spectre.console"
+    },
+    {
+      "description": "Stay on the .NET 10 SDK",
+      "matchDepNames": ["dotnet-sdk"],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
+    }
   ]
 }
